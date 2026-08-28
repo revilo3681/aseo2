@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-disp: "Chakra Petch", "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #0a0f16;
+  --bg-2: #0d1520;
+  --panel: #101a27;
+  --panel-2: #0c141f;
+  --line: #1b2839;
+  --line-2: #2c4159;
+  --ink: #d8e2ec;
+  --muted: #8598ac;
+  --dim: #55697e;
+  --amber: #f0a63f;
+  --amber-2: #ffc873;
+  --green: #3ecf8e;
+  --cyan: #56b8d9;
+  --red: #e2605a;
+  --violet: #a48ffb;
+  --blue: #6b9fd4;
+}
+
+html { scrollbar-color: #2b3f57 #0a0f16; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: rgba(240, 166, 63, 0.3); color: #ffe9c4; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #22344a; border: 3px solid var(--bg); border-radius: 8px; }
+
+/* ---------- capas ambientales ---------- */
+.bg-grid {
+  position: fixed; inset: 0; z-index: -3; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(86, 140, 200, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 140, 200, 0.045) 1px, transparent 1px),
+    linear-gradient(rgba(86, 140, 200, 0.085) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 140, 200, 0.085) 1px, transparent 1px);
+  background-size: 44px 44px, 44px 44px, 220px 220px, 220px 220px;
+}
+.bg-glow {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 12% -6%, rgba(86, 184, 217, 0.11), transparent 62%),
+    radial-gradient(820px 540px at 96% 10%, rgba(240, 166, 63, 0.075), transparent 60%),
+    radial-gradient(760px 760px at 50% 118%, rgba(62, 207, 142, 0.065), transparent 62%);
+}
+.bg-vig {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(125% 92% at 50% 38%, transparent 55%, rgba(3, 7, 12, 0.55) 100%);
+}
+.bg-noise {
+  position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+}
+
+/* ---------- paneles tipo blueprint ---------- */
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 27, 40, 0.78), rgba(11, 17, 26, 0.94));
+  border: 1px solid var(--line);
+}
+.tick { position: absolute; width: 11px; height: 11px; border: 1px solid var(--line-2); pointer-events: none; }
+.tick.tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.tick.tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+.tick.bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+.tick.br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+.lbl {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- movimiento ---------- */
+.rv { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+.rv.on { opacity: 1; transform: translateY(0); }
+.ml { display: block; overflow: hidden; }
+.ml > span { display: block; transform: translateY(118%); transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.on .ml > span { transform: translateY(0); }
+
+@keyframes blinkLed { 0%, 100% { opacity: 1; } 50% { opacity: 0.18; } }
+.led { animation: blinkLed 1.7s ease-in-out infinite; }
+
+@keyframes tickerX { to { transform: translateX(-50%); } }
+.ticker-track { width: max-content; display: flex; animation: tickerX 48s linear infinite; }
+.ticker-track:hover { animation-play-state: paused; }
+
+@keyframes flowDot {
+  0% { transform: translateY(0); opacity: 0; }
+  12% { opacity: 1; } 88% { opacity: 1; }
+  100% { transform: translateY(var(--flow, 260px)); opacity: 0; }
+}
+.flow-dot { animation: flowDot 2.8s linear infinite; }
+
+@keyframes dashMove { to { stroke-dashoffset: -14; } }
+.edge-on { stroke-dasharray: 7 7; animation: dashMove 0.9s linear infinite; }
+
+@keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+.pop { animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes stampIn { from { opacity: 0; transform: scale(1.7) rotate(-16deg); } to { opacity: 1; transform: scale(1) rotate(-7deg); } }
+.stamp { animation: stampIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.55); } 100% { box-shadow: 0 0 0 12px rgba(62, 207, 142, 0); } }
+.pulse-g { animation: pulseRing 1.9s ease-out infinite; }
+
+@keyframes pulseNode { 0%, 100% { r: 17; } 50% { r: 20; } }
+.node-hot { animation: pulseNode 1.6s ease-in-out infinite; }
+
+@keyframes caretBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.caret { animation: caretBlink 0.9s steps(1) infinite; }
+
+/* ---------- tokens de código ---------- */
+.tk-kw { color: var(--amber-2); }
+.tk-str { color: var(--green); }
+.tk-com { color: var(--dim); font-style: italic; }
+.tk-num { color: var(--cyan); }
+.tk-dec { color: var(--violet); }
+
+/* ---------- controles ---------- */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; outline: none;
+  background: linear-gradient(90deg, var(--green) 0%, var(--green) 55%, var(--amber) 75%, var(--red) 100%);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 2px;
+  background: #0c141f; border: 2px solid var(--amber); cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 2px; background: #0c141f; border: 2px solid var(--amber); cursor: pointer;
+}
+
+/* ---------- accesibilidad: reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rv, .ml > span { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .led, .ticker-track, .flow-dot, .edge-on, .pop, .stamp, .pulse-g, .node-hot, .caret { animation: none !important; }
+  .ticker-scroll { overflow-x: auto; }
+}
